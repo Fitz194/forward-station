@@ -1,26 +1,42 @@
 extends CanvasLayer
-## On-screen UI: the station banner, Oriel's lines, and the bottom panel that shows
-## a selected module or the requisition picker. Built in code so it stays easy to edit.
+## On-screen UI: the station banner, the resource bar, Oriel's lines, and the bottom
+## panel (module details with staffing buttons, the requisition picker, or the crew
+## roster). Built in code so it stays easy to edit. Reads the sim; never changes it.
 
 signal module_chosen(module_id: String)
 signal panel_closed
+signal add_staff_pressed
+signal remove_staff_pressed
+signal roster_pressed
+signal reset_confirmed
 
 const ACCENT := Color(0.50, 0.82, 0.78, 1.0)
 const TEXT := Color(0.92, 0.96, 1.0, 1.0)
 const TEXT_QUIET := Color(0.62, 0.72, 0.80, 1.0)
+const WARN := Color(1.0, 0.48, 0.45, 1.0)
 const ORIEL_COLOUR := Color(0.96, 0.84, 0.55, 1.0)
 const ORIEL_HOLD := 9.0
+const NONE := Vector2i(9999, 9999)  # matches StationState.NONE
+const PANEL_SHORT := -250.0
+const PANEL_TALL := -470.0
 
 var _catalog
 var _oriel: Label
 var _oriel_timer := 0.0
+var _queue: Array[String] = []
+var _res: Dictionary = {}  # key -> Label
 var _panel: PanelContainer
 var _panel_title: Label
 var _panel_body: Label
+var _staff_row: HBoxContainer
 var _picker_scroll: ScrollContainer
 var _picker: HBoxContainer
+var _roster_scroll: ScrollContainer
+var _roster: VBoxContainer
+var _reset_btn: Button
+var _reset_armed := false
 var _hint: Label
-var _count: Label
+var mode := ""  # "", "module", "picker", "roster"
 
 
 func setup(catalog) -> void:
@@ -32,37 +48,48 @@ func setup(catalog) -> void:
 
 	# Banner, top left.
 	var banner := VBoxContainer.new()
-	banner.position = Vector2(24, 16)
+	banner.position = Vector2(24, 12)
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(banner)
 	banner.add_child(_label("DAWNWARD", 34, ACCENT))
-	banner.add_child(_label("Aethori forward station  ·  The Fracture Wars", 18, TEXT_QUIET))
+	banner.add_child(_label("Aethori forward station  ·  The Fracture Wars", 16, TEXT_QUIET))
 
-	# Module count, top right.
-	_count = _label("", 18, TEXT_QUIET)
-	_count.anchor_left = 1.0
-	_count.anchor_right = 1.0
-	_count.offset_left = -300.0
-	_count.offset_right = -24.0
-	_count.offset_top = 24.0
-	_count.offset_bottom = 54.0
-	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	root.add_child(_count)
+	# Resource bar and crew button, top right.
+	var bar := HBoxContainer.new()
+	bar.anchor_left = 1.0
+	bar.anchor_right = 1.0
+	bar.offset_left = -760.0
+	bar.offset_right = -24.0
+	bar.offset_top = 16.0
+	bar.offset_bottom = 64.0
+	bar.alignment = BoxContainer.ALIGNMENT_END
+	bar.add_theme_constant_override("separation", 18)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bar)
+	for key in ["power", "air", "rations", "crew", "morale"]:
+		var l := _label("", 18, TEXT)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		bar.add_child(l)
+		_res[key] = l
+	var crew_btn := _button("Crew", ACCENT)
+	crew_btn.custom_minimum_size = Vector2(110, 48)
+	crew_btn.pressed.connect(func() -> void: roster_pressed.emit())
+	bar.add_child(crew_btn)
 
 	# Oriel's line, under the banner.
 	_oriel = _label("", 22, ORIEL_COLOUR)
-	_oriel.position = Vector2(24, 96)
-	_oriel.size = Vector2(900, 64)
+	_oriel.position = Vector2(24, 92)
+	_oriel.size = Vector2(980, 64)
 	_oriel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_oriel)
 
 	# Controls hint, bottom left (hidden while the panel is open).
-	_hint = _label("Drag to pan  ·  Pinch or scroll to zoom  ·  Tap a module, or a glowing port to dock one", 18, TEXT_QUIET)
+	_hint = _label("Drag to pan  ·  Pinch or scroll to zoom  ·  Tap a module to staff it, or a glowing port to dock one", 17, TEXT_QUIET)
 	_hint.anchor_top = 1.0
 	_hint.anchor_bottom = 1.0
 	_hint.offset_left = 24.0
 	_hint.offset_right = 1240.0
-	_hint.offset_top = -48.0
+	_hint.offset_top = -46.0
 	_hint.offset_bottom = -16.0
 	root.add_child(_hint)
 
@@ -74,7 +101,7 @@ func setup(catalog) -> void:
 	_panel.anchor_bottom = 1.0
 	_panel.offset_left = 16.0
 	_panel.offset_right = -16.0
-	_panel.offset_top = -250.0
+	_panel.offset_top = PANEL_SHORT
 	_panel.offset_bottom = -16.0
 	_panel.add_theme_stylebox_override("panel", _panel_style())
 	_panel.visible = false
@@ -86,18 +113,32 @@ func setup(catalog) -> void:
 
 	var head := HBoxContainer.new()
 	col.add_child(head)
-	_panel_title = _label("", 28, TEXT)
+	_panel_title = _label("", 26, TEXT)
 	_panel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_panel_title)
 	var close := _button("Close", ACCENT)
-	close.custom_minimum_size = Vector2(130, 56)
+	close.custom_minimum_size = Vector2(130, 52)
 	close.pressed.connect(_on_close_pressed)
 	head.add_child(close)
 
-	_panel_body = _label("", 20, TEXT_QUIET)
+	_panel_body = _label("", 19, TEXT_QUIET)
 	_panel_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_panel_body)
 
+	# Staffing buttons (module mode).
+	_staff_row = HBoxContainer.new()
+	_staff_row.add_theme_constant_override("separation", 12)
+	col.add_child(_staff_row)
+	var add := _button("+  Add crew", ACCENT)
+	add.custom_minimum_size = Vector2(200, 60)
+	add.pressed.connect(func() -> void: add_staff_pressed.emit())
+	_staff_row.add_child(add)
+	var remove := _button("-  Remove crew", TEXT_QUIET)
+	remove.custom_minimum_size = Vector2(220, 60)
+	remove.pressed.connect(func() -> void: remove_staff_pressed.emit())
+	_staff_row.add_child(remove)
+
+	# Requisition picker (picker mode).
 	_picker_scroll = ScrollContainer.new()
 	_picker_scroll.custom_minimum_size = Vector2(0, 84)
 	_picker_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -111,6 +152,23 @@ func setup(catalog) -> void:
 		b.pressed.connect(_on_pick.bind(id))
 		_picker.add_child(b)
 
+	# Crew roster (roster mode).
+	_roster_scroll = ScrollContainer.new()
+	_roster_scroll.custom_minimum_size = Vector2(0, 250)
+	_roster_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(_roster_scroll)
+	_roster = VBoxContainer.new()
+	_roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_roster.add_theme_constant_override("separation", 6)
+	_roster_scroll.add_child(_roster)
+	_reset_btn = _button("Start over", WARN)
+	_reset_btn.custom_minimum_size = Vector2(260, 52)
+	_reset_btn.pressed.connect(_on_reset_pressed)
+	col.add_child(_reset_btn)
+
+	_set_mode("")
+
 
 func _process(delta: float) -> void:
 	if _oriel == null:
@@ -118,44 +176,117 @@ func _process(delta: float) -> void:
 	if _oriel_timer > 0.0:
 		_oriel_timer -= delta
 		_oriel.modulate.a = clampf(_oriel_timer / 1.5, 0.0, 1.0)
+	elif not _queue.is_empty():
+		_show_line(_queue.pop_front())
 
 
+## Queue a line for Oriel. Lines show one after another.
 func say(text: String) -> void:
+	if _oriel_timer <= 1.5:
+		_show_line(text)
+	elif _queue.size() < 4:
+		_queue.append(text)
+
+
+func _show_line(text: String) -> void:
 	_oriel.text = "ORIEL:  " + text
 	_oriel.modulate.a = 1.0
 	_oriel_timer = ORIEL_HOLD
 
 
-func set_module_count(n: int) -> void:
-	_count.text = "%d modules docked" % n
+func update_resources(sim) -> void:
+	var p_short: bool = sim.is_power_short()
+	_set_res("power", "POWER %.1f/%d" % [sim.power_supply, int(sim.power_demand)], p_short)
+	_set_res("air", "AIR %d/%d" % [sim.crew.size(), int(sim.air_capacity)], sim.is_air_short())
+	var rates: Vector2 = sim.ration_rates()
+	var arrow := "+" if rates.x >= rates.y else "-"
+	_set_res("rations", "RATIONS %d %s" % [int(sim.rations), arrow], sim.rations < 20.0 and rates.x < rates.y)
+	_set_res("crew", "CREW %d/%d" % [sim.crew.size(), sim.crew_cap()], false)
+	var m: float = sim.average_morale()
+	_set_res("morale", "MORALE %d" % int(m), m < 35.0)
 
 
-func show_module(def: Dictionary, width: int) -> void:
+func _set_res(key: String, text: String, warn: bool) -> void:
+	var l: Label = _res[key]
+	l.text = text
+	l.add_theme_color_override("font_color", WARN if warn else TEXT)
+
+
+# --- Panel modes ------------------------------------------------------------
+
+func show_module(sim, room: Dictionary) -> void:
+	var id := str(room["id"])
+	var def: Dictionary = _catalog.get_def(id)
+	var width := int(room.get("width", 1))
 	var title := str(def.get("name", "Module"))
 	if width > 1:
 		title += "  ·  %d merged" % width
 	_panel_title.text = title + "  ·  Level 1"
-	_panel_body.text = "%s\nStaffed by: %s" % [str(def.get("description", "")), str(def.get("staff", "None"))]
-	_picker_scroll.visible = false
-	_open_panel()
+	var lines: Array[String] = [str(def.get("description", ""))]
+	var slots: int = sim.room_slots(room)
+	if slots > 0:
+		var staff: Array = sim.room_staff(room)
+		var role := str(def.get("role", ""))
+		lines.append("Staff %d/%d  ·  best with: %s" % [staff.size(), slots, sim.role_name(role)])
+		var names: Array[String] = []
+		for c: Dictionary in staff:
+			var state := "on break" if bool(c["on_break"]) else "tired %d%%" % int(c["fatigue"])
+			names.append("%s (%s, %s)" % [c["name"], sim.role_name(str(c["role"])), state])
+		if not names.is_empty():
+			lines.append(", ".join(names))
+	else:
+		lines.append("No staff needed.")
+	for cell: Vector2i in sim.room_cells(room):
+		if not bool(sim.online.get(cell, true)):
+			lines.append("Switched off: not enough power.")
+			break
+	_panel_body.text = "\n".join(lines)
+	_staff_row.visible = slots > 0
+	_set_mode("module")
 
 
 func show_picker() -> void:
 	_panel_title.text = "Requisition a module"
 	_panel_body.text = "Pick a module for this port. The Conclave will send a tug to dock it."
-	_picker_scroll.visible = true
 	_picker_scroll.scroll_horizontal = 0
-	_open_panel()
+	_set_mode("picker")
+
+
+func show_roster(sim) -> void:
+	_panel_title.text = "Crew  ·  %d of %d" % [sim.crew.size(), sim.crew_cap()]
+	_panel_body.text = "A new crew member arrives from the Conclave every 5 minutes while there are free bunks. Quarters add bunks."
+	for child in _roster.get_children():
+		child.queue_free()
+	for c: Dictionary in sim.crew:
+		var where := "Idle on the spine"
+		var cell: Vector2i = c["assigned"]
+		if bool(c["on_break"]):
+			where = "On break"
+		elif cell != NONE:
+			where = "Working: " + _catalog.display_name(sim.layout.module_at(cell))
+		var text := "%s  ·  %s, skill %d  ·  %s  ·  tired %d%%  ·  morale %d" % [
+			c["name"], sim.role_name(str(c["role"])), int(c["skill"]), where,
+			int(c["fatigue"]), int(c["morale"])]
+		var l := _label(text, 18, sim.role_color(str(c["role"])).lightened(0.2))
+		_roster.add_child(l)
+	_reset_armed = false
+	_reset_btn.text = "Start over"
+	_set_mode("roster")
 
 
 func hide_panel() -> void:
-	_panel.visible = false
-	_hint.visible = true
+	_set_mode("")
 
 
-func _open_panel() -> void:
-	_panel.visible = true
-	_hint.visible = false
+func _set_mode(m: String) -> void:
+	mode = m
+	_panel.visible = m != ""
+	_hint.visible = m == ""
+	_staff_row.visible = _staff_row.visible and m == "module"
+	_picker_scroll.visible = m == "picker"
+	_roster_scroll.visible = m == "roster"
+	_reset_btn.visible = m == "roster"
+	_panel.offset_top = PANEL_TALL if m == "roster" else PANEL_SHORT
 
 
 func _on_pick(id: String) -> void:
@@ -165,6 +296,17 @@ func _on_pick(id: String) -> void:
 func _on_close_pressed() -> void:
 	hide_panel()
 	panel_closed.emit()
+
+
+func _on_reset_pressed() -> void:
+	if not _reset_armed:
+		_reset_armed = true
+		_reset_btn.text = "Tap again to wipe the station"
+		return
+	_reset_armed = false
+	_reset_btn.text = "Start over"
+	hide_panel()
+	reset_confirmed.emit()
 
 
 # --- Small builders ---------------------------------------------------------

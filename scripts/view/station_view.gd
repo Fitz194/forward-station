@@ -19,8 +19,9 @@ const TEXT := Color(0.92, 0.96, 1.0, 1.0)
 const TEXT_QUIET := Color(0.62, 0.72, 0.80, 1.0)
 const PORT_COLOUR := Color(0.50, 0.82, 0.78, 1.0)
 
-var state  # station_state.gd instance
+var state  # station_state.gd instance (the layout)
 var catalog  # module_catalog.gd instance
+var sim  # station_sim.gd instance (crew, power, air)
 var selected_cell := StationState.NONE
 var highlight_port := StationState.NONE
 var show_ports := true
@@ -31,6 +32,10 @@ var _stars := PackedVector2Array()
 var _star_sizes := PackedFloat32Array()
 var _star_phase := PackedFloat32Array()
 var _dock: Dictionary = {}
+var _crew_pos: Dictionary = {}  # crew id -> world position of their feet
+
+const WALK_SPEED := 190.0
+const SPINE_WALK_Y := SPINE_H * 0.5 - 8.0
 
 
 func _ready() -> void:
@@ -52,6 +57,8 @@ func _process(delta: float) -> void:
 			var id: String = _dock["id"]
 			_dock = {}
 			dock_finished.emit(cell, id)
+	if sim != null:
+		_move_crew(delta)
 	queue_redraw()
 
 
@@ -126,6 +133,8 @@ func _draw() -> void:
 		_draw_ports()
 	for room: Dictionary in state.rooms():
 		_draw_room(room)
+	if sim != null:
+		_draw_crew()
 	if is_docking():
 		_draw_dock()
 
@@ -194,32 +203,166 @@ func _draw_room(room: Dictionary) -> void:
 	_box(r, fill, edge, 4 if selected else 2, 14)
 
 	# Name and subtitle.
-	draw_string(_font, Vector2(r.position.x, r.position.y + 38.0), catalog.display_name(id),
+	draw_string(_font, Vector2(r.position.x, r.position.y + 34.0), catalog.display_name(id),
 			HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, TEXT)
-	var sub := "Level 1"
-	if width > 1:
-		sub = "Level 1  ·  %d merged" % width
-	draw_string(_font, Vector2(r.position.x, r.position.y + 64.0), sub,
+	draw_string(_font, Vector2(r.position.x, r.position.y + 58.0), _room_subtitle(room),
 			HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 16, TEXT_QUIET)
 
-	# Window strip, so rooms read as lit interiors.
-	var win := Rect2(r.position.x + 16.0, r.position.y + 78.0, r.size.x - 32.0, 10.0)
-	draw_rect(win, Color(colour.r, colour.g, colour.b, 0.18))
-
-	# Crew walking about. Placeholder dots until there is a crew sim.
-	var floor_y := r.end.y - 22.0
-	draw_line(Vector2(r.position.x + 10.0, floor_y + 10.0), Vector2(r.end.x - 10.0, floor_y + 10.0),
+	# Floor line the crew stand on.
+	var floor_y := _floor_y(cell)
+	draw_line(Vector2(r.position.x + 10.0, floor_y + 2.0), Vector2(r.end.x - 10.0, floor_y + 2.0),
 			Color(colour.r, colour.g, colour.b, 0.35), 2.0)
-	var crew := 2 * width
-	var seed_phase := float(absi(hash(id + str(cell)))) * 0.001
-	for n in crew:
-		var phase := seed_phase + n * 1.7
-		var speed := 0.35 + 0.12 * float(n % 3)
-		var t := 0.5 + 0.5 * sin(_time * speed + phase)
-		var x := r.position.x + 24.0 + (r.size.x - 48.0) * t
-		var bob := absf(sin(_time * 6.0 + phase)) * 2.0
-		draw_circle(Vector2(x, floor_y - 6.0 - bob), 6.0, Color(0.95, 0.97, 1.0, 0.95))
-		draw_rect(Rect2(x - 4.0, floor_y - 2.0 - bob, 8.0, 10.0), Color(colour.r, colour.g, colour.b, 0.95))
+
+	# Unpowered rooms go dark.
+	if sim != null and _room_offline(room):
+		draw_rect(r.grow(-2.0), Color(0.0, 0.0, 0.0, 0.55))
+		var blink := 0.6 + 0.4 * sin(_time * 4.0)
+		draw_string(_font, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 8.0), "NO POWER",
+				HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, Color(1.0, 0.45, 0.45, blink))
+
+
+func _room_subtitle(room: Dictionary) -> String:
+	var parts: Array[String] = []
+	var width := int(room["width"])
+	if width > 1:
+		parts.append("%d merged" % width)
+	if sim == null:
+		parts.append("Level 1")
+		return "  ·  ".join(parts)
+	var slots: int = sim.room_slots(room)
+	if slots > 0:
+		parts.append("Staff %d/%d" % [sim.room_staff(room).size(), slots])
+	var def: Dictionary = catalog.get_def(str(room["id"]))
+	var p := float(def.get("power", 0)) * width
+	if p > 0.0:
+		var made := 0.0
+		for cell: Vector2i in sim.room_cells(room):
+			made += float(def.get("power", 0)) * sim.cell_efficiency(cell)
+		parts.append("+%.1f power" % made)
+	elif p < 0.0:
+		parts.append("%d power" % int(p))
+	if float(def.get("air", 0)) > 0.0:
+		parts.append("air for %d" % int(float(def.get("air", 0)) * width))
+	return "  ·  ".join(parts)
+
+
+func _room_offline(room: Dictionary) -> bool:
+	for cell: Vector2i in sim.room_cells(room):
+		if not bool(sim.online.get(cell, true)):
+			return true
+	return false
+
+
+func _floor_y(cell: Vector2i) -> float:
+	return cell_rect(cell).end.y - 14.0
+
+
+# --- Crew -------------------------------------------------------------------
+
+## Where a crew member wants to stand right now.
+func _crew_target(c: Dictionary) -> Vector2:
+	var id := int(c["id"])
+	var wander := sin(_time * (0.25 + 0.05 * float(id % 4)) + float(id) * 1.3)
+	if bool(c["on_break"]):
+		var bunk := _first_cell_of("crew_quarters")
+		if bunk != StationState.NONE:
+			var rq := cell_rect(bunk)
+			return Vector2(rq.position.x + rq.size.x * (0.2 + 0.6 * fposmod(float(id) * 0.37, 1.0)), _floor_y(bunk))
+		var sr := spine_rect()
+		return Vector2(sr.position.x + 30.0 + fposmod(float(id) * 53.0, maxf(sr.size.x - 60.0, 1.0)), SPINE_WALK_Y)
+	var cell: Vector2i = c["assigned"]
+	if cell != StationState.NONE:
+		var r := cell_rect(cell)
+		var mates: Array = sim.staff_at(cell)
+		var slot := 0
+		for i in mates.size():
+			if int(mates[i]["id"]) == id:
+				slot = i
+		var slots := maxi(sim.slots_of(cell), 1)
+		var x := r.position.x + r.size.x * float(slot + 1) / float(slots + 1)
+		return Vector2(x + wander * 22.0, _floor_y(cell))
+	var spine := spine_rect()
+	var half := maxf(spine.size.x * 0.5 - 40.0, 10.0)
+	return Vector2(spine.position.x + spine.size.x * 0.5 + wander * half, SPINE_WALK_Y)
+
+
+func _first_cell_of(module_id: String) -> Vector2i:
+	for key: Variant in state.cells.keys():
+		if state.module_at(key as Vector2i) == module_id:
+			return key as Vector2i
+	return StationState.NONE
+
+
+## Crew walk to the spine, along it to the right door, then up or down to their room.
+func _next_waypoint(p: Vector2, target: Vector2) -> Vector2:
+	if absf(p.y - target.y) < 2.0:
+		return target
+	var target_cell := cell_at(target + Vector2(0.0, -20.0))
+	var target_door := target.x
+	if target_cell != StationState.NONE:
+		target_door = cell_rect(target_cell).get_center().x
+	if absf(p.y - SPINE_WALK_Y) < 2.0:
+		if absf(p.x - target_door) > 2.0:
+			return Vector2(target_door, SPINE_WALK_Y)
+		return Vector2(target_door, target.y)
+	var here := cell_at(p + Vector2(0.0, -20.0))
+	var door := p.x
+	if here != StationState.NONE:
+		door = cell_rect(here).get_center().x
+	if absf(p.x - door) > 2.0:
+		return Vector2(door, p.y)
+	return Vector2(door, SPINE_WALK_Y)
+
+
+func _move_crew(delta: float) -> void:
+	var alive := {}
+	for c: Dictionary in sim.crew:
+		var id := int(c["id"])
+		alive[id] = true
+		var target := _crew_target(c)
+		if not _crew_pos.has(id):
+			# New arrivals step off the left end of the spine.
+			var sr := spine_rect()
+			_crew_pos[id] = Vector2(sr.position.x + 16.0, SPINE_WALK_Y)
+		var p: Vector2 = _crew_pos[id]
+		var budget := WALK_SPEED * delta
+		for _i in 4:
+			if budget <= 0.0:
+				break
+			var next := _next_waypoint(p, target)
+			var d := p.distance_to(next)
+			if d <= budget:
+				p = next
+				budget -= d
+				if p.distance_to(target) < 0.5:
+					break
+			else:
+				p = p.move_toward(next, budget)
+				budget = 0.0
+		_crew_pos[id] = p
+	for id: Variant in _crew_pos.keys():
+		if not alive.has(id):
+			_crew_pos.erase(id)
+
+
+func _draw_crew() -> void:
+	for c: Dictionary in sim.crew:
+		var id := int(c["id"])
+		if not _crew_pos.has(id):
+			continue
+		var p: Vector2 = _crew_pos[id]
+		var colour: Color = sim.role_color(str(c["role"]))
+		var bob := absf(sin(_time * 6.0 + float(id))) * 2.0
+		if bool(c["on_break"]):
+			bob = 0.0
+			colour = colour.darkened(0.35)
+		# Body, head, and a fatigue pip above tired crew.
+		draw_rect(Rect2(p.x - 5.0, p.y - 16.0 - bob, 10.0, 16.0), colour)
+		draw_circle(Vector2(p.x, p.y - 23.0 - bob), 6.0, Color(0.95, 0.97, 1.0, 0.95))
+		if float(c["fatigue"]) > 75.0 and not bool(c["on_break"]):
+			draw_circle(Vector2(p.x, p.y - 36.0 - bob), 3.0, Color(1.0, 0.7, 0.3, 0.9))
+		if bool(c["on_break"]):
+			draw_string(_font, Vector2(p.x + 6.0, p.y - 30.0), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, TEXT_QUIET)
 
 
 func _draw_dock() -> void:

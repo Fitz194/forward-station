@@ -8,7 +8,11 @@
       "buildable": false,
       "staff": "Officers",
       "description": "The heart of Dawnward. Orders, alerts, and Oriel's core.",
-      "dock_line": "Command deck online. I'm right here, Commander."
+      "dock_line": "Command deck online. I'm right here, Commander.",
+      "power": -2,
+      "slots": 2,
+      "role": "officer",
+      "priority": 10
     },
     {
       "id": "reactor",
@@ -17,7 +21,11 @@
       "color": "#ffb86b",
       "staff": "Engineers",
       "description": "Makes power for every other module. Shortages shut rooms down by priority.",
-      "dock_line": "New reactor online. Power is the one thing I refuse to ration."
+      "dock_line": "New reactor online. Power is the one thing I refuse to ration.",
+      "power": 12,
+      "slots": 2,
+      "role": "engineer",
+      "priority": 10
     },
     {
       "id": "life_support",
@@ -26,7 +34,12 @@
       "color": "#ffb86b",
       "staff": "Engineers",
       "description": "Recycles air and water for crew, patients and prisoners.",
-      "dock_line": "More air for everyone. Breathe easy, Commander."
+      "dock_line": "More air for everyone. Breathe easy, Commander.",
+      "power": -3,
+      "air": 10,
+      "slots": 2,
+      "role": "engineer",
+      "priority": 9
     },
     {
       "id": "triage_bay",
@@ -35,7 +48,11 @@
       "color": "#8ec5ff",
       "staff": "Medics",
       "description": "Assesses incoming wounded and sorts them by urgency.",
-      "dock_line": "Another triage bay. Whoever comes through those doors next, we'll be ready."
+      "dock_line": "Another triage bay. Whoever comes through those doors next, we'll be ready.",
+      "power": -2,
+      "slots": 2,
+      "role": "medic",
+      "priority": 7
     },
     {
       "id": "surgical_theatre",
@@ -44,7 +61,11 @@
       "color": "#8ec5ff",
       "staff": "Surgeons",
       "description": "Treats serious injuries. Upgrades take harder cases with fewer complications.",
-      "dock_line": "The theatre is sealed and sterile. Let's try not to keep it busy."
+      "dock_line": "The theatre is sealed and sterile. Let's try not to keep it busy.",
+      "power": -3,
+      "slots": 2,
+      "role": "medic",
+      "priority": 6
     },
     {
       "id": "recovery_ward",
@@ -53,7 +74,11 @@
       "color": "#8ec5ff",
       "staff": "Medics",
       "description": "Patients heal here over time before returning to duty.",
-      "dock_line": "Recovery ward docked. Soft lights, warm blankets, terrible soup."
+      "dock_line": "Recovery ward docked. Soft lights, warm blankets, terrible soup.",
+      "power": -1,
+      "slots": 2,
+      "role": "medic",
+      "priority": 6
     },
     {
       "id": "isolation_ward",
@@ -62,7 +87,11 @@
       "color": "#8ec5ff",
       "staff": "Medics",
       "description": "Contains outbreaks and unknown conditions.",
-      "dock_line": "Isolation is sealed. Whatever arrives next stays exactly where I put it."
+      "dock_line": "Isolation is sealed. Whatever arrives next stays exactly where I put it.",
+      "power": -2,
+      "slots": 1,
+      "role": "medic",
+      "priority": 5
     },
     {
       "id": "hangar",
@@ -71,7 +100,11 @@
       "color": "#c3a6ff",
       "staff": "Engineers, flight crew",
       "description": "Docks, repairs and rearms escort fighters.",
-      "dock_line": "Hangar's open. Pilots love a station that fixes their ships without a lecture. I'll lecture them anyway."
+      "dock_line": "Hangar's open. Pilots love a station that fixes their ships without a lecture. I'll lecture them anyway.",
+      "power": -3,
+      "slots": 3,
+      "role": "engineer",
+      "priority": 4
     },
     {
       "id": "stores",
@@ -80,7 +113,12 @@
       "color": "#9be38a",
       "staff": "Logistics",
       "description": "Holds rations, medical stock and materials.",
-      "dock_line": "Stores docked. I've already sorted them alphabetically."
+      "dock_line": "Stores docked. I've already sorted them alphabetically.",
+      "power": -1,
+      "slots": 1,
+      "role": "logistics",
+      "priority": 5,
+      "ration_capacity": 150
     },
     {
       "id": "fabricator",
@@ -89,7 +127,11 @@
       "color": "#ffb86b",
       "staff": "Engineers",
       "description": "Turns salvage into parts and materials.",
-      "dock_line": "Fabricator online. Bring me scrap and I'll bring you parts."
+      "dock_line": "Fabricator online. Bring me scrap and I'll bring you parts.",
+      "power": -3,
+      "slots": 2,
+      "role": "engineer",
+      "priority": 3
     },
     {
       "id": "crew_quarters",
@@ -98,7 +140,12 @@
       "color": "#9be38a",
       "staff": "None",
       "description": "Raises the crew cap.",
-      "dock_line": "Quarters ready. Bunks for the brave, and for the ones who snore."
+      "dock_line": "Quarters ready. Bunks for the brave, and for the ones who snore.",
+      "power": -1,
+      "slots": 0,
+      "role": "",
+      "priority": 8,
+      "crew_capacity": 4
     },
     {
       "id": "mess",
@@ -107,7 +154,11 @@
       "color": "#9be38a",
       "staff": "Cooks",
       "description": "Feeds the crew and lifts morale.",
-      "dock_line": "The mess is open. Morale is a supply line too."
+      "dock_line": "The mess is open. Morale is a supply line too.",
+      "power": -1,
+      "slots": 2,
+      "role": "logistics",
+      "priority": 6
     },
     {
       "id": "brig",
@@ -116,7 +167,11 @@
       "color": "#ff7b7b",
       "staff": "Security",
       "description": "Holds prisoners in comfort. Aethori mercy is the deepest insult the Varek know.",
-      "dock_line": "The brig is ready. Our guests will want for nothing. It will annoy them terribly."
+      "dock_line": "The brig is ready. Our guests will want for nothing. It will annoy them terribly.",
+      "power": -1,
+      "slots": 1,
+      "role": "security",
+      "priority": 5
     },
     {
       "id": "envoy_suite",
@@ -125,7 +180,11 @@
       "color": "#f5d76e",
       "staff": "Officers",
       "description": "Hosts visiting delegations, from Conclave officials to Varek parley envoys.",
-      "dock_line": "Envoy suite docked. I do love visitors. Especially the ones who underestimate us."
+      "dock_line": "Envoy suite docked. I do love visitors. Especially the ones who underestimate us.",
+      "power": -1,
+      "slots": 1,
+      "role": "officer",
+      "priority": 2
     },
     {
       "id": "comms_intel",
@@ -134,7 +193,11 @@
       "color": "#6ee0f5",
       "staff": "Analysts",
       "description": "Listens to enemy ship minds and warns of raids.",
-      "dock_line": "Comms and intel online. I can hear them whispering out there."
+      "dock_line": "Comms and intel online. I can hear them whispering out there.",
+      "power": -2,
+      "slots": 2,
+      "role": "analyst",
+      "priority": 3
     },
     {
       "id": "point_defence",
@@ -143,7 +206,11 @@
       "color": "#ff7b7b",
       "staff": "Security",
       "description": "Shoots down raiders and missiles.",
-      "dock_line": "Point defence armed. We are a hospital, not a target. I'd like them to remember that."
+      "dock_line": "Point defence armed. We are a hospital, not a target. I'd like them to remember that.",
+      "power": -2,
+      "slots": 2,
+      "role": "security",
+      "priority": 4
     },
     {
       "id": "resonant_berth",
@@ -152,7 +219,12 @@
       "color": "#e0a3ff",
       "staff": "Resonant crew",
       "description": "Lets Deep-strike wings stage here before big operations.",
-      "dock_line": "Resonant berth docked. The Deep-strike crews will want somewhere quiet to wait."
+      "dock_line": "Resonant berth docked. The Deep-strike crews will want somewhere quiet to wait.",
+      "power": -3,
+      "slots": 2,
+      "role": "resonant",
+      "priority": 1
     }
-  ]
+  ],
+  "_notes": "power: positive produces, negative consumes. air: people supported. slots: crew per cell. priority: lower switches off first when power is short."
 }

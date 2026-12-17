@@ -1,0 +1,33 @@
+{
+  "_notes": "Role display names and colours for crew figures.",
+  "roles": {
+    "officer": {
+      "name": "Officer",
+      "color": "#7fd1c7"
+    },
+    "engineer": {
+      "name": "Engineer",
+      "color": "#ffb86b"
+    },
+    "medic": {
+      "name": "Medic",
+      "color": "#8ec5ff"
+    },
+    "logistics": {
+      "name": "Logistics",
+      "color": "#9be38a"
+    },
+    "security": {
+      "name": "Security",
+      "color": "#ff7b7b"
+    },
+    "analyst": {
+      "name": "Analyst",
+      "color": "#6ee0f5"
+    },
+    "resonant": {
+      "name": "Resonant",
+      "color": "#e0a3ff"
+    }
+  }
+}

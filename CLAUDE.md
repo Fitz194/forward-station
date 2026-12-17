@@ -22,6 +22,8 @@ This file is for Claude Code (and any other AI working in this repo). Read it fu
 - **Data-driven content:** modules, visitors, events, dialogue and prices go in `data/*.json`. Export includes `data/*.json` via the preset's include filter.
 - **Use `preload` constants, not `class_name`,** so headless test runs don't depend on the global class cache.
 - **Touch first:** single finger or mouse pans and taps (Android emulates mouse from the first touch); two fingers pinch to zoom; the wheel zooms on PC. See `scripts/view/camera_rig.gd`.
+- **Sim entry point:** `scripts/sim/station_sim.gd` owns the layout, crew, power, air and rations and is ticked once a second by `scripts/view/main.gd`. Saves are `to_dict()` JSON in `user://dawnward_save.json` (`scripts/sim/save_game.gd`); bump `SAVE_VERSION` when the format changes. Offline catch-up is capped at 8 hours and never raises warnings or drops morale below 40.
+- **Crew names** in `data/crew_names.json` are placeholders until the bible sets naming conventions.
 - **Placeholder art** (flat shapes drawn in code) until the game is fun; a painted art pass comes later.
 - **Tests:** add checks to `tests/run_tests.gd` for every sim rule. Run them with
   `godot --headless --path . --script res://tests/run_tests.gd`
@@ -45,8 +47,8 @@ Don't commit `build/` or `.godot/`.
 | --- | --- | --- |
 | 1 | Setup: project, Android export via CI, CLAUDE.md, lore folder | Done |
 | 2 | Station frame: spine, docking ports, placeholder modules, pan and zoom | Done (with a simple tug-docking demo) |
-| 3 | Crew and resources: walking crew, power and air, save/load, offline catch-up | Next |
-| 4 | Medical loop: casualty waves, triage, surgery, recovery, credits | |
+| 3 | Crew and resources: walking crew, power and air, save/load, offline catch-up | Done |
+| 4 | Medical loop: casualty waves, triage, surgery, recovery, credits | Next |
 | 5 | Aethori deliveries: requisition costs, timers, port rules, upgrades | |
 | 6 | Visitors and prisoners: dialogue, brig, transfers, faction standing | |
 | 7 | Threats and events | |
