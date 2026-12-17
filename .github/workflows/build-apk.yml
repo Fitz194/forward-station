@@ -48,6 +48,11 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee tests.log
+          # Godot exits 0 if the test script fails to compile, so require the summary line.
+          if ! grep -qE "^Tests: [0-9]+ checks, 0 failed" tests.log; then
+            echo "::error title=Unit tests::Tests did not finish cleanly (see the log)."
+            exit 1
+          fi
 
       - name: Smoke run (300 frames headless)
         run: |

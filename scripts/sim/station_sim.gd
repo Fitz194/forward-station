@@ -324,7 +324,7 @@ func ration_rates() -> Vector2:
 		var cell := key as Vector2i
 		if not bool(online.get(cell, false)):
 			continue
-		var id := layout.module_at(cell)
+		var id: String = layout.module_at(cell)
 		if id == "stores":
 			gain += STORES_BONUS_PER_S * (cell_efficiency(cell) - 0.4) / 0.6
 		elif id == "mess" and working_count(cell) > 0:
