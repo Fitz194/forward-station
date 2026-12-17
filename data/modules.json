@@ -1,0 +1,158 @@
+{
+  "modules": [
+    {
+      "id": "command_deck",
+      "name": "Command Deck",
+      "category": "command",
+      "color": "#7fd1c7",
+      "buildable": false,
+      "staff": "Officers",
+      "description": "The heart of Dawnward. Orders, alerts, and Oriel's core.",
+      "dock_line": "Command deck online. I'm right here, Commander."
+    },
+    {
+      "id": "reactor",
+      "name": "Reactor",
+      "category": "engineering",
+      "color": "#ffb86b",
+      "staff": "Engineers",
+      "description": "Makes power for every other module. Shortages shut rooms down by priority.",
+      "dock_line": "New reactor online. Power is the one thing I refuse to ration."
+    },
+    {
+      "id": "life_support",
+      "name": "Life Support",
+      "category": "engineering",
+      "color": "#ffb86b",
+      "staff": "Engineers",
+      "description": "Recycles air and water for crew, patients and prisoners.",
+      "dock_line": "More air for everyone. Breathe easy, Commander."
+    },
+    {
+      "id": "triage_bay",
+      "name": "Triage Bay",
+      "category": "medical",
+      "color": "#8ec5ff",
+      "staff": "Medics",
+      "description": "Assesses incoming wounded and sorts them by urgency.",
+      "dock_line": "Another triage bay. Whoever comes through those doors next, we'll be ready."
+    },
+    {
+      "id": "surgical_theatre",
+      "name": "Surgery",
+      "category": "medical",
+      "color": "#8ec5ff",
+      "staff": "Surgeons",
+      "description": "Treats serious injuries. Upgrades take harder cases with fewer complications.",
+      "dock_line": "The theatre is sealed and sterile. Let's try not to keep it busy."
+    },
+    {
+      "id": "recovery_ward",
+      "name": "Recovery Ward",
+      "category": "medical",
+      "color": "#8ec5ff",
+      "staff": "Medics",
+      "description": "Patients heal here over time before returning to duty.",
+      "dock_line": "Recovery ward docked. Soft lights, warm blankets, terrible soup."
+    },
+    {
+      "id": "isolation_ward",
+      "name": "Isolation",
+      "category": "medical",
+      "color": "#8ec5ff",
+      "staff": "Medics",
+      "description": "Contains outbreaks and unknown conditions.",
+      "dock_line": "Isolation is sealed. Whatever arrives next stays exactly where I put it."
+    },
+    {
+      "id": "hangar",
+      "name": "Hangar",
+      "category": "flight",
+      "color": "#c3a6ff",
+      "staff": "Engineers, flight crew",
+      "description": "Docks, repairs and rearms escort fighters.",
+      "dock_line": "Hangar's open. Pilots love a station that fixes their ships without a lecture. I'll lecture them anyway."
+    },
+    {
+      "id": "stores",
+      "name": "Stores",
+      "category": "logistics",
+      "color": "#9be38a",
+      "staff": "Logistics",
+      "description": "Holds rations, medical stock and materials.",
+      "dock_line": "Stores docked. I've already sorted them alphabetically."
+    },
+    {
+      "id": "fabricator",
+      "name": "Fabricator",
+      "category": "engineering",
+      "color": "#ffb86b",
+      "staff": "Engineers",
+      "description": "Turns salvage into parts and materials.",
+      "dock_line": "Fabricator online. Bring me scrap and I'll bring you parts."
+    },
+    {
+      "id": "crew_quarters",
+      "name": "Quarters",
+      "category": "logistics",
+      "color": "#9be38a",
+      "staff": "None",
+      "description": "Raises the crew cap.",
+      "dock_line": "Quarters ready. Bunks for the brave, and for the ones who snore."
+    },
+    {
+      "id": "mess",
+      "name": "Mess",
+      "category": "logistics",
+      "color": "#9be38a",
+      "staff": "Cooks",
+      "description": "Feeds the crew and lifts morale.",
+      "dock_line": "The mess is open. Morale is a supply line too."
+    },
+    {
+      "id": "brig",
+      "name": "Brig",
+      "category": "security",
+      "color": "#ff7b7b",
+      "staff": "Security",
+      "description": "Holds prisoners in comfort. Aethori mercy is the deepest insult the Varek know.",
+      "dock_line": "The brig is ready. Our guests will want for nothing. It will annoy them terribly."
+    },
+    {
+      "id": "envoy_suite",
+      "name": "Envoy Suite",
+      "category": "diplomacy",
+      "color": "#f5d76e",
+      "staff": "Officers",
+      "description": "Hosts visiting delegations, from Conclave officials to Varek parley envoys.",
+      "dock_line": "Envoy suite docked. I do love visitors. Especially the ones who underestimate us."
+    },
+    {
+      "id": "comms_intel",
+      "name": "Comms & Intel",
+      "category": "intel",
+      "color": "#6ee0f5",
+      "staff": "Analysts",
+      "description": "Listens to enemy ship minds and warns of raids.",
+      "dock_line": "Comms and intel online. I can hear them whispering out there."
+    },
+    {
+      "id": "point_defence",
+      "name": "Point Defence",
+      "category": "security",
+      "color": "#ff7b7b",
+      "staff": "Security",
+      "description": "Shoots down raiders and missiles.",
+      "dock_line": "Point defence armed. We are a hospital, not a target. I'd like them to remember that."
+    },
+    {
+      "id": "resonant_berth",
+      "name": "Resonant Berth",
+      "category": "flight",
+      "color": "#e0a3ff",
+      "staff": "Resonant crew",
+      "description": "Lets Deep-strike wings stage here before big operations.",
+      "dock_line": "Resonant berth docked. The Deep-strike crews will want somewhere quiet to wait."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.7.2
+    defaults:
+      run:
+        shell: bash
+    env:
+      GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
+      GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+      GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the image's Godot settings and export templates
+        run: |
+          set -euo pipefail
+          echo "HOME is $HOME"
+          if [ "$HOME" != "/root" ]; then
+            mkdir -p "$HOME/.config" "$HOME/.local/share/godot/export_templates"
+            cp -r /root/.config/godot "$HOME/.config/"
+            cp -r /root/.local/share/godot/export_templates/* "$HOME/.local/share/godot/export_templates/"
+          fi
+          ls "$HOME/.local/share/godot/export_templates"
+          ls "$HOME/.config/godot"
+          godot --version
+
+      - name: Import project
+        run: |
+          set -o pipefail
+          godot --headless --path . --import 2>&1 | tee import.log
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee tests.log
+
+      - name: Smoke run (300 frames headless)
+        run: |
+          set -o pipefail
+          timeout 120 godot --headless --path . --quit-after 300 2>&1 | tee smoke.log
+
+      - name: Fail on script errors
+        run: |
+          if grep -hE "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid access|Invalid get index|Invalid set index" import.log tests.log smoke.log > script_errors.txt; then
+            while IFS= read -r line; do echo "::error title=Godot script error::$line"; done < script_errors.txt
+            # Print some context around each error for the log.
+            grep -hE -A3 "SCRIPT ERROR|Parse Error" import.log tests.log smoke.log || true
+            exit 1
+          fi
+          echo "No script errors."
+
+      - name: Export Android debug APK
+        run: |
+          set -o pipefail
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android" build/android/forward-station.apk 2>&1 | tee export.log
+          if [ ! -f build/android/forward-station.apk ]; then
+            grep -hiE "error|failed|missing" export.log | head -40 | while IFS= read -r line; do echo "::error title=Export::$line"; done
+            exit 1
+          fi
+          ls -l build/android
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: forward-station-apk
+          path: build/android/forward-station.apk
+
+      - name: Publish as the latest release (stable phone download link)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Forward Station build ${{ github.run_number }}
+          body: |
+            Debug build from commit ${{ github.sha }}.
+            Install on Android: download forward-station.apk and open it.
+          files: build/android/forward-station.apk
+          make_latest: true
