@@ -8,6 +8,7 @@ const SaveGame := preload("res://scripts/sim/save_game.gd")
 const StationView := preload("res://scripts/view/station_view.gd")
 const CameraRig := preload("res://scripts/view/camera_rig.gd")
 const Hud := preload("res://scripts/view/hud.gd")
+const PixelArt := preload("res://scripts/view/pixel_art.gd")
 
 const WELCOME := "Welcome aboard Dawnward, Commander. I'm Oriel. Tap a module to staff it, or a glowing port and I'll ask the Conclave for a new one."
 const TICK := 1.0
@@ -15,6 +16,7 @@ const AUTOSAVE_EVERY := 15.0
 const MIN_AWAY_TO_REPORT := 60.0
 
 var sim
+var art
 var view
 var cam
 var hud
@@ -29,7 +31,9 @@ func _ready() -> void:
 	sim = StationSim.new()
 	var loaded: Dictionary = SaveGame.load_into(sim)
 
+	art = PixelArt.new()
 	view = StationView.new()
+	view.art = art
 	view.state = sim.layout
 	view.catalog = sim.catalog
 	view.sim = sim
@@ -43,7 +47,7 @@ func _ready() -> void:
 
 	hud = Hud.new()
 	add_child(hud)
-	hud.setup(sim.catalog)
+	hud.setup(sim.catalog, art)
 	hud.module_chosen.connect(_on_module_chosen)
 	hud.panel_closed.connect(_clear_selection)
 	hud.add_staff_pressed.connect(_on_add_staff)

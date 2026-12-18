@@ -7,6 +7,8 @@ const StationState := preload("res://scripts/sim/station_state.gd")
 const ModuleCatalog := preload("res://scripts/sim/module_catalog.gd")
 const StationSim := preload("res://scripts/sim/station_sim.gd")
 const SaveGame := preload("res://scripts/sim/save_game.gd")
+const StationView := preload("res://scripts/view/station_view.gd")
+const PixelArt := preload("res://scripts/view/pixel_art.gd")
 
 var _checks := 0
 var _failures := 0
@@ -26,6 +28,8 @@ func _init() -> void:
 	_test_arrivals()
 	_test_save_round_trip()
 	_test_offline_catch_up()
+	_test_crew_reach_posts()
+	_test_pixel_art()
 	print("Tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -233,3 +237,48 @@ func _test_offline_catch_up() -> void:
 		lowest = minf(lowest, float(c["morale"]))
 	_check(lowest >= StationSim.OFFLINE_MORALE_FLOOR - 0.01, "offline time never drops morale below the floor (%.1f)" % lowest)
 	_check(sim.messages.is_empty(), "offline time raises no warnings")
+
+
+# --- Milestone 3 fixes and pixel art ----------------------------------------
+
+func _test_crew_reach_posts() -> void:
+	var sim = _fresh_sim()
+	# An outer-deck module: crew used to bounce between the spine and the inner deck.
+	sim.layout.place(Vector2i(0, -2), "brig")
+	sim.layout.place(Vector2i(1, 2), "point_defence")
+	sim.add_crew("security")
+	sim.add_crew("security")
+	sim.on_module_docked(Vector2i(0, -2))
+	sim.on_module_docked(Vector2i(1, 2))
+	var view = StationView.new()
+	view.state = sim.layout
+	view.catalog = sim.catalog
+	view.sim = sim
+	for i in 900:
+		view._time += 0.05
+		view._move_crew(0.05)
+	var lost := 0
+	for c: Dictionary in sim.crew:
+		var cell: Vector2i = c["assigned"]
+		if cell == StationState.NONE or bool(c["on_break"]):
+			continue
+		var p: Vector2 = view.crew_position(int(c["id"]))
+		if not view.cell_rect(cell).grow(1.0).has_point(p):
+			lost += 1
+			print("::error title=Unit test failed::%s should be in %s but is at %s" % [c["name"], str(cell), str(p)])
+	_check(lost == 0, "every working crew member ends up inside their own module (%d lost)" % lost)
+	view.free()
+
+
+func _test_pixel_art() -> void:
+	var art = PixelArt.new()
+	_check(art.px == 4, "art uses 4 world units per pixel")
+	var cat = ModuleCatalog.new()
+	for id: String in cat.order:
+		var tex: ImageTexture = art.room_texture(id, cat.color_of(id))
+		_check(tex != null and tex.get_width() == 60 and tex.get_height() == 34, "room art for %s is 60x34" % id)
+	var crew_tex: ImageTexture = art.crew_texture(Color.RED, 1, 2, 1)
+	_check(crew_tex != null and crew_tex.get_width() == 7 and crew_tex.get_height() == 12, "crew sprite is 7x12")
+	_check(art.sprite_texture("tug").get_width() == 30, "tug sprite loads")
+	_check(art.planet_texture(32).get_width() == 32, "planet renders")
+	_check(PixelArt.pixel_font() != null, "pixel font loads")

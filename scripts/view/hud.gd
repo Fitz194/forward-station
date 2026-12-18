@@ -3,6 +3,8 @@ extends CanvasLayer
 ## panel (module details with staffing buttons, the requisition picker, or the crew
 ## roster). Built in code so it stays easy to edit. Reads the sim; never changes it.
 
+const PixelArt := preload("res://scripts/view/pixel_art.gd")
+
 signal module_chosen(module_id: String)
 signal panel_closed
 signal add_staff_pressed
@@ -15,15 +17,15 @@ const TEXT := Color(0.92, 0.96, 1.0, 1.0)
 const TEXT_QUIET := Color(0.62, 0.72, 0.80, 1.0)
 const WARN := Color(1.0, 0.48, 0.45, 1.0)
 const ORIEL_COLOUR := Color(0.96, 0.84, 0.55, 1.0)
-const ORIEL_HOLD := 9.0
+const ORIEL_HOLD := 7.0
+const ORIEL_MAX_LINES := 3
 const NONE := Vector2i(9999, 9999)  # matches StationState.NONE
 const PANEL_SHORT := -250.0
 const PANEL_TALL := -470.0
 
 var _catalog
-var _oriel: Label
-var _oriel_timer := 0.0
-var _queue: Array[String] = []
+var _oriel_box: VBoxContainer
+var _oriel_lines: Array[Dictionary] = []  # {"label": Label, "t": float}
 var _res: Dictionary = {}  # key -> Label
 var _panel: PanelContainer
 var _panel_title: Label
@@ -39,11 +41,18 @@ var _hint: Label
 var mode := ""  # "", "module", "picker", "roster"
 
 
-func setup(catalog) -> void:
+func setup(catalog, art = null) -> void:
 	_catalog = catalog
+	if art == null:
+		art = PixelArt.new()
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var theme := Theme.new()
+	theme.default_font = PixelArt.pixel_font(false)
+	theme.default_font_size = 18
+	root.theme = theme
 	add_child(root)
 
 	# Banner, top left.
@@ -76,12 +85,25 @@ func setup(catalog) -> void:
 	crew_btn.pressed.connect(func() -> void: roster_pressed.emit())
 	bar.add_child(crew_btn)
 
-	# Oriel's line, under the banner.
-	_oriel = _label("", 22, ORIEL_COLOUR)
-	_oriel.position = Vector2(24, 92)
-	_oriel.size = Vector2(980, 64)
-	_oriel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(_oriel)
+	# Oriel's comms log, under the banner: her glyph and her latest few lines.
+	var comms := HBoxContainer.new()
+	comms.position = Vector2(24, 92)
+	comms.add_theme_constant_override("separation", 12)
+	comms.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(comms)
+	var glyph := TextureRect.new()
+	glyph.texture = art.sprite_texture("oriel")
+	glyph.custom_minimum_size = art.sprite_size("oriel") * 0.75
+	glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	glyph.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	comms.add_child(glyph)
+	_oriel_box = VBoxContainer.new()
+	_oriel_box.custom_minimum_size = Vector2(900, 0)
+	_oriel_box.add_theme_constant_override("separation", 4)
+	_oriel_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	comms.add_child(_oriel_box)
 
 	# Controls hint, bottom left (hidden while the panel is open).
 	_hint = _label("Drag to pan  ·  Pinch or scroll to zoom  ·  Tap a module to staff it, or a glowing port to dock one", 17, TEXT_QUIET)
@@ -171,27 +193,34 @@ func setup(catalog) -> void:
 
 
 func _process(delta: float) -> void:
-	if _oriel == null:
-		return
-	if _oriel_timer > 0.0:
-		_oriel_timer -= delta
-		_oriel.modulate.a = clampf(_oriel_timer / 1.5, 0.0, 1.0)
-	elif not _queue.is_empty():
-		_show_line(_queue.pop_front())
+	for i in range(_oriel_lines.size() - 1, -1, -1):
+		var line: Dictionary = _oriel_lines[i]
+		line["t"] = float(line["t"]) - delta
+		var label: Label = line["label"]
+		label.modulate.a = clampf(float(line["t"]) / 1.2, 0.0, 1.0)
+		if float(line["t"]) <= 0.0:
+			label.queue_free()
+			_oriel_lines.remove_at(i)
 
 
-## Queue a line for Oriel. Lines show one after another.
+## Oriel speaks at once. The newest line is brightest; older lines dim and fade.
 func say(text: String) -> void:
-	if _oriel_timer <= 1.5:
-		_show_line(text)
-	elif _queue.size() < 4:
-		_queue.append(text)
-
-
-func _show_line(text: String) -> void:
-	_oriel.text = "ORIEL:  " + text
-	_oriel.modulate.a = 1.0
-	_oriel_timer = ORIEL_HOLD
+	if _oriel_box == null:
+		return
+	var label := _label("ORIEL:  " + text, 21, ORIEL_COLOUR)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(900, 0)
+	_oriel_box.add_child(label)
+	_oriel_lines.append({"label": label, "t": ORIEL_HOLD})
+	while _oriel_lines.size() > ORIEL_MAX_LINES:
+		var old: Dictionary = _oriel_lines.pop_front()
+		(old["label"] as Label).queue_free()
+	for i in _oriel_lines.size():
+		var l: Label = _oriel_lines[i]["label"]
+		var newest := i == _oriel_lines.size() - 1
+		l.add_theme_color_override("font_color", ORIEL_COLOUR if newest else ORIEL_COLOUR.darkened(0.35))
+		if not newest:
+			_oriel_lines[i]["t"] = minf(float(_oriel_lines[i]["t"]), ORIEL_HOLD * 0.6)
 
 
 func update_resources(sim) -> void:
@@ -331,8 +360,9 @@ func _button(text: String, colour: Color) -> Button:
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color(0.08, 0.12, 0.18, 1.0)
 	normal.border_color = Color(colour.r, colour.g, colour.b, 0.8)
-	normal.set_border_width_all(2)
-	normal.set_corner_radius_all(10)
+	normal.set_border_width_all(3)
+	normal.set_corner_radius_all(0)
+	normal.anti_aliasing = false
 	normal.content_margin_left = 14.0
 	normal.content_margin_right = 14.0
 	var pressed := normal.duplicate() as StyleBoxFlat
@@ -347,8 +377,12 @@ func _panel_style() -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.04, 0.07, 0.12, 0.94)
 	sb.border_color = ACCENT
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(16)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(0)
+	sb.anti_aliasing = false
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.6)
+	sb.shadow_size = 0
+	sb.shadow_offset = Vector2(4, 4)
 	sb.content_margin_left = 20.0
 	sb.content_margin_right = 20.0
 	sb.content_margin_top = 14.0

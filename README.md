@@ -22,3 +22,7 @@ Each push to `main` builds a new APK automatically (see the Actions tab).
 ## For developers
 
 See `CLAUDE.md` for the rules, stack and milestones, and `lore/` for the design and canon.
+
+## Credits
+
+Pixel font: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License (`fonts/OFL.txt`).

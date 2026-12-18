@@ -1,0 +1,176 @@
+{
+  "_notes": "Pixel art as drawing ops. One art pixel = 4 world units. Rooms are 60x34 art px per cell; crew stand on y=30. Ops: [rect x y w h c], [px x y c], [hline x y w c], [vline x y h c], [circle cx cy r c], [frame x y w h c], [dither x y w h c]. Colours are palette names, #hex, or tokens: $acc, $accD (module colour and its dark shade), $wall, $wallD (tinted wall).",
+  "px": 4,
+  "room_w": 60,
+  "room_h": 34,
+  "palette": {
+    "void": "#070b14", "space": "#0d1526", "star": "#e8f0ff", "star2": "#8fa3c7",
+    "hull0": "#151e2b", "hull1": "#22303f", "hull2": "#344760", "hull3": "#5f7a99", "silver": "#c9d6e6", "white": "#f4f8ff",
+    "teal": "#5fd0c2", "tealD": "#2a8f86", "glass": "#9fe8ff",
+    "blue": "#8ec5ff", "blueD": "#3f78c9", "amber": "#ffb86b", "amberD": "#c46d2a", "fire": "#ffe08a",
+    "green": "#9be38a", "greenD": "#4c8f45", "red": "#ff7b7b", "redD": "#a33b3b",
+    "gold": "#f5d76e", "goldD": "#a8862e", "cyan": "#6ee0f5", "violet": "#e0a3ff", "violetD": "#7d4fb0",
+    "wood": "#8a6a4a", "woodD": "#5e4630", "sheet": "#e6eef7", "plant": "#5fbf6a", "plantD": "#2f7a3c",
+    "black": "#05070b", "crate": "#9a7b4f", "crateD": "#6b5233", "hazard": "#f2c94c"
+  },
+  "room_base": [
+    ["rect", 0, 0, 60, 34, "$wall"],
+    ["vline", 15, 3, 27, "$wallD"], ["vline", 30, 3, 27, "$wallD"], ["vline", 45, 3, 27, "$wallD"],
+    ["rect", 0, 0, 60, 3, "hull1"],
+    ["hline", 6, 3, 6, "$acc"], ["hline", 27, 3, 6, "$acc"], ["hline", 48, 3, 6, "$acc"],
+    ["rect", 0, 30, 60, 4, "hull2"],
+    ["hline", 0, 30, 60, "hull3"],
+    ["hline", 2, 32, 4, "hull1"], ["hline", 20, 32, 4, "hull1"], ["hline", 38, 32, 4, "hull1"], ["hline", 54, 32, 4, "hull1"]
+  ],
+  "rooms": {
+    "command_deck": [
+      ["frame", 15, 5, 30, 14, "hull3"], ["rect", 16, 6, 28, 12, "black"],
+      ["px", 19, 8, "teal"], ["px", 25, 11, "star"], ["px", 31, 8, "star"], ["px", 37, 13, "teal"], ["px", 41, 9, "star"], ["px", 34, 15, "star2"],
+      ["circle", 22, 15, 2, "tealD"], ["hline", 17, 16, 26, "tealD"],
+      ["rect", 5, 24, 13, 6, "hull2"], ["rect", 6, 21, 11, 3, "tealD"], ["hline", 7, 22, 5, "teal"], ["px", 14, 22, "gold"],
+      ["rect", 42, 24, 13, 6, "hull2"], ["rect", 43, 21, 11, 3, "tealD"], ["hline", 44, 22, 3, "teal"], ["hline", 49, 22, 3, "teal"],
+      ["rect", 28, 25, 4, 5, "hull3"], ["rect", 27, 22, 6, 3, "hull3"], ["hline", 27, 22, 6, "silver"]
+    ],
+    "reactor": [
+      ["rect", 4, 12, 20, 2, "hull3"], ["rect", 36, 18, 20, 2, "hull3"], ["vline", 6, 14, 16, "hull3"], ["vline", 53, 20, 10, "hull3"],
+      ["rect", 23, 4, 14, 26, "hull2"], ["rect", 25, 6, 10, 22, "amberD"], ["rect", 26, 8, 8, 18, "amber"], ["rect", 28, 11, 4, 12, "fire"],
+      ["hline", 23, 9, 14, "hull3"], ["hline", 23, 15, 14, "hull3"], ["hline", 23, 21, 14, "hull3"], ["hline", 23, 27, 14, "hull3"],
+      ["rect", 9, 20, 9, 6, "hull1"], ["px", 11, 22, "amber"], ["px", 14, 22, "green"], ["hline", 11, 24, 5, "amberD"],
+      ["rect", 42, 23, 9, 7, "hull1"], ["px", 44, 25, "red"], ["px", 47, 25, "amber"]
+    ],
+    "life_support": [
+      ["frame", 5, 7, 10, 23, "hull3"], ["rect", 6, 8, 8, 21, "glass"], ["rect", 6, 15, 8, 14, "teal"], ["px", 8, 18, "white"], ["px", 11, 23, "white"], ["px", 9, 26, "white"],
+      ["frame", 17, 7, 10, 23, "hull3"], ["rect", 18, 8, 8, 21, "glass"], ["rect", 18, 13, 8, 16, "teal"], ["px", 20, 16, "white"], ["px", 23, 21, "white"],
+      ["circle", 44, 16, 9, "hull2"], ["circle", 44, 16, 7, "hull1"],
+      ["hline", 37, 16, 15, "hull3"], ["vline", 44, 9, 15, "hull3"], ["circle", 44, 16, 2, "$acc"],
+      ["rect", 34, 27, 20, 3, "hull1"], ["px", 36, 28, "teal"], ["px", 40, 28, "teal"]
+    ],
+    "triage_bay": [
+      ["rect", 9, 9, 8, 6, "hull1"], ["hline", 10, 12, 2, "teal"], ["px", 12, 10, "teal"], ["px", 13, 13, "teal"], ["hline", 14, 11, 2, "teal"],
+      ["rect", 28, 9, 8, 6, "hull1"], ["hline", 29, 12, 3, "teal"], ["px", 32, 10, "teal"], ["px", 33, 13, "teal"], ["px", 34, 12, "teal"],
+      ["rect", 47, 9, 8, 6, "hull1"], ["hline", 48, 12, 2, "red"], ["px", 50, 10, "red"], ["px", 51, 13, "red"], ["hline", 52, 11, 2, "red"],
+      ["rect", 4, 24, 16, 3, "blueD"], ["rect", 4, 22, 16, 2, "sheet"], ["rect", 5, 21, 4, 1, "white"], ["vline", 5, 27, 3, "hull3"], ["vline", 18, 27, 3, "hull3"],
+      ["rect", 23, 24, 16, 3, "blueD"], ["rect", 23, 22, 16, 2, "sheet"], ["rect", 24, 21, 4, 1, "white"], ["vline", 24, 27, 3, "hull3"], ["vline", 37, 27, 3, "hull3"],
+      ["rect", 42, 24, 16, 3, "blueD"], ["rect", 42, 22, 16, 2, "sheet"], ["rect", 43, 21, 4, 1, "white"], ["vline", 43, 27, 3, "hull3"], ["vline", 56, 27, 3, "hull3"]
+    ],
+    "surgical_theatre": [
+      ["rect", 24, 4, 12, 2, "hull3"], ["vline", 30, 6, 2, "hull3"], ["rect", 27, 8, 6, 1, "white"], ["dither", 24, 9, 12, 8, "blueD"],
+      ["rect", 18, 22, 24, 3, "hull3"], ["rect", 20, 20, 20, 2, "sheet"], ["rect", 21, 19, 4, 1, "white"], ["rect", 28, 25, 4, 5, "hull2"],
+      ["rect", 46, 20, 9, 2, "silver"], ["vline", 50, 22, 8, "hull3"], ["px", 47, 19, "blue"], ["px", 49, 19, "red"], ["px", 52, 19, "silver"],
+      ["rect", 4, 8, 11, 8, "hull1"], ["hline", 5, 10, 8, "teal"], ["hline", 5, 13, 5, "blue"], ["rect", 6, 22, 6, 8, "hull2"], ["px", 8, 24, "teal"]
+    ],
+    "recovery_ward": [
+      ["frame", 21, 5, 18, 11, "hull3"], ["rect", 22, 6, 16, 9, "black"], ["px", 24, 8, "star"], ["px", 31, 12, "star2"], ["px", 35, 7, "star"], ["circle", 36, 14, 2, "violetD"],
+      ["rect", 3, 24, 17, 3, "blueD"], ["rect", 3, 22, 17, 2, "sheet"], ["rect", 8, 21, 12, 2, "blue"], ["rect", 4, 21, 4, 1, "white"], ["vline", 4, 27, 3, "hull3"], ["vline", 18, 27, 3, "hull3"],
+      ["rect", 40, 24, 17, 3, "blueD"], ["rect", 40, 22, 17, 2, "sheet"], ["rect", 45, 21, 12, 2, "blue"], ["rect", 41, 21, 4, 1, "white"], ["vline", 41, 27, 3, "hull3"], ["vline", 55, 27, 3, "hull3"],
+      ["rect", 28, 26, 5, 4, "wood"], ["circle", 30, 23, 3, "plant"], ["px", 29, 22, "plantD"], ["px", 31, 24, "plantD"], ["px", 30, 19, "plant"]
+    ],
+    "isolation_ward": [
+      ["rect", 3, 8, 13, 22, "hull2"], ["frame", 3, 8, 13, 22, "hull3"], ["vline", 9, 9, 20, "hull1"], ["px", 9, 6, "red"],
+      ["hline", 0, 31, 2, "hazard"], ["hline", 4, 31, 2, "hazard"], ["hline", 8, 31, 2, "hazard"], ["hline", 12, 31, 2, "hazard"], ["hline", 16, 31, 2, "hazard"],
+      ["vline", 21, 4, 26, "glass"], ["dither", 22, 4, 2, 26, "glass"],
+      ["rect", 32, 24, 18, 3, "blueD"], ["rect", 32, 22, 18, 2, "sheet"], ["rect", 33, 21, 4, 1, "white"], ["vline", 33, 27, 3, "hull3"], ["vline", 48, 27, 3, "hull3"],
+      ["rect", 52, 9, 6, 6, "hull1"], ["hline", 53, 12, 4, "teal"], ["rect", 37, 5, 8, 2, "hull3"], ["px", 41, 7, "white"]
+    ],
+    "hangar": [
+      ["vline", 52, 3, 17, "hull3"], ["hline", 38, 4, 15, "hull3"], ["vline", 38, 4, 7, "hull3"], ["rect", 37, 11, 3, 2, "silver"],
+      ["rect", 6, 27, 48, 3, "hull3"], ["hline", 6, 27, 48, "silver"], ["px", 8, 28, "hazard"], ["px", 12, 28, "hazard"], ["px", 46, 28, "hazard"], ["px", 50, 28, "hazard"],
+      ["rect", 14, 20, 28, 3, "silver"], ["px", 13, 21, "silver"], ["px", 12, 21, "silver"], ["px", 11, 22, "hull3"],
+      ["rect", 19, 19, 7, 1, "glass"], ["rect", 20, 18, 5, 1, "glass"],
+      ["hline", 16, 21, 22, "teal"],
+      ["px", 30, 23, "hull3"], ["px", 31, 23, "hull3"], ["px", 32, 24, "hull3"], ["px", 33, 24, "hull3"], ["px", 34, 25, "hull3"], ["px", 35, 25, "hull3"], ["px", 36, 26, "hull3"], ["px", 37, 26, "hull3"],
+      ["px", 30, 19, "hull3"], ["px", 31, 19, "hull3"], ["px", 32, 18, "hull3"], ["px", 33, 18, "hull3"], ["px", 34, 17, "hull3"], ["px", 35, 17, "hull3"], ["px", 36, 16, "hull3"], ["px", 37, 16, "hull3"],
+      ["rect", 42, 20, 2, 3, "teal"], ["px", 44, 21, "glass"], ["rect", 18, 23, 2, 4, "hull3"], ["rect", 36, 23, 2, 4, "hull3"]
+    ],
+    "stores": [
+      ["hline", 3, 15, 24, "hull3"], ["hline", 3, 23, 24, "hull3"], ["vline", 3, 6, 24, "hull3"], ["vline", 26, 6, 24, "hull3"],
+      ["rect", 5, 9, 6, 6, "crate"], ["vline", 8, 9, 6, "crateD"], ["rect", 12, 10, 5, 5, "crateD"], ["rect", 18, 8, 7, 7, "crate"], ["hline", 18, 11, 7, "crateD"],
+      ["rect", 5, 18, 8, 5, "greenD"], ["hline", 5, 20, 8, "green"], ["rect", 15, 17, 9, 6, "crate"], ["vline", 19, 17, 6, "crateD"],
+      ["rect", 33, 21, 11, 9, "crate"], ["hline", 33, 25, 11, "crateD"], ["vline", 38, 21, 9, "crateD"],
+      ["rect", 45, 23, 9, 7, "crateD"], ["rect", 36, 14, 7, 7, "crate"], ["vline", 39, 14, 7, "crateD"],
+      ["rect", 55, 22, 4, 8, "greenD"], ["hline", 55, 24, 4, "green"]
+    ],
+    "fabricator": [
+      ["rect", 4, 25, 52, 3, "hull2"], ["px", 6, 28, "hull3"], ["px", 14, 28, "hull3"], ["px", 22, 28, "hull3"], ["px", 30, 28, "hull3"], ["px", 38, 28, "hull3"], ["px", 46, 28, "hull3"], ["px", 54, 28, "hull3"],
+      ["rect", 10, 23, 5, 2, "silver"], ["rect", 42, 23, 6, 2, "silver"], ["rect", 20, 23, 3, 2, "hull3"],
+      ["rect", 26, 4, 9, 3, "hull3"], ["vline", 30, 7, 6, "hull3"], ["px", 31, 13, "hull3"], ["px", 32, 14, "hull3"], ["px", 33, 15, "hull3"], ["rect", 31, 16, 5, 3, "$acc"],
+      ["px", 33, 20, "fire"], ["px", 35, 21, "fire"], ["px", 31, 21, "amber"], ["px", 37, 19, "amber"],
+      ["rect", 4, 6, 12, 9, "hull1"], ["hline", 5, 8, 8, "$acc"], ["hline", 5, 11, 5, "$accD"]
+    ],
+    "crew_quarters": [
+      ["vline", 4, 12, 18, "hull3"], ["vline", 27, 12, 18, "hull3"], ["rect", 4, 25, 24, 2, "sheet"], ["rect", 11, 24, 17, 2, "greenD"], ["rect", 5, 24, 5, 1, "white"],
+      ["rect", 4, 16, 24, 2, "sheet"], ["rect", 11, 15, 17, 2, "green"], ["rect", 5, 15, 5, 1, "white"], ["hline", 4, 18, 24, "hull3"], ["hline", 4, 27, 24, "hull3"],
+      ["vline", 32, 12, 18, "hull3"], ["vline", 55, 12, 18, "hull3"], ["rect", 32, 25, 24, 2, "sheet"], ["rect", 39, 24, 17, 2, "blueD"], ["rect", 33, 24, 5, 1, "white"],
+      ["rect", 32, 16, 24, 2, "sheet"], ["rect", 39, 15, 17, 2, "violetD"], ["rect", 33, 15, 5, 1, "white"], ["hline", 32, 18, 24, "hull3"], ["hline", 32, 27, 24, "hull3"]
+    ],
+    "mess": [
+      ["rect", 2, 18, 14, 12, "hull2"], ["hline", 2, 18, 14, "silver"], ["px", 4, 17, "amber"], ["px", 6, 17, "green"], ["px", 9, 17, "red"], ["px", 12, 17, "gold"],
+      ["vline", 29, 3, 4, "hull3"], ["rect", 27, 7, 5, 2, "amber"], ["vline", 49, 3, 4, "hull3"], ["rect", 47, 7, 5, 2, "amber"],
+      ["dither", 26, 9, 7, 3, "amberD"], ["dither", 46, 9, 7, 3, "amberD"],
+      ["rect", 22, 23, 15, 2, "wood"], ["vline", 23, 25, 5, "woodD"], ["vline", 35, 25, 5, "woodD"], ["rect", 21, 27, 17, 1, "hull3"],
+      ["rect", 42, 23, 15, 2, "wood"], ["vline", 43, 25, 5, "woodD"], ["vline", 55, 25, 5, "woodD"], ["rect", 41, 27, 17, 1, "hull3"],
+      ["px", 26, 22, "silver"], ["px", 31, 22, "amber"], ["px", 47, 22, "silver"], ["px", 52, 22, "green"]
+    ],
+    "brig": [
+      ["rect", 3, 24, 14, 3, "woodD"], ["rect", 3, 22, 14, 2, "gold"], ["rect", 3, 21, 4, 1, "white"], ["rect", 7, 21, 10, 1, "goldD"],
+      ["rect", 13, 13, 3, 2, "amber"], ["vline", 14, 15, 7, "hull3"], ["rect", 5, 9, 6, 5, "black"], ["frame", 4, 8, 8, 7, "goldD"], ["px", 7, 11, "violetD"],
+      ["vline", 19, 4, 26, "hull3"], ["vline", 18, 6, 24, "redD"], ["vline", 16, 6, 24, "redD"],
+      ["rect", 22, 24, 14, 3, "woodD"], ["rect", 22, 22, 14, 2, "gold"], ["rect", 22, 21, 4, 1, "white"], ["rect", 26, 21, 10, 1, "goldD"],
+      ["rect", 24, 9, 10, 7, "wood"], ["hline", 24, 12, 10, "woodD"], ["vline", 25, 9, 3, "red"], ["vline", 27, 9, 3, "blue"], ["vline", 29, 9, 3, "green"], ["vline", 26, 13, 3, "gold"], ["vline", 31, 13, 3, "violet"],
+      ["vline", 39, 4, 26, "hull3"], ["vline", 38, 6, 24, "redD"], ["vline", 36, 6, 24, "redD"],
+      ["rect", 46, 24, 10, 6, "hull2"], ["rect", 47, 20, 8, 4, "hull1"], ["px", 49, 22, "red"], ["px", 52, 22, "teal"], ["rect", 42, 25, 3, 2, "plantD"], ["px", 43, 24, "plant"]
+    ],
+    "envoy_suite": [
+      ["rect", 26, 4, 8, 13, "goldD"], ["rect", 27, 5, 6, 10, "gold"], ["px", 29, 8, "teal"], ["px", 30, 8, "teal"], ["px", 29, 9, "tealD"], ["px", 30, 9, "tealD"], ["px", 27, 16, "goldD"], ["px", 32, 16, "goldD"],
+      ["rect", 14, 23, 32, 2, "wood"], ["vline", 16, 25, 5, "woodD"], ["vline", 43, 25, 5, "woodD"],
+      ["rect", 17, 19, 3, 7, "goldD"], ["rect", 25, 19, 3, 7, "goldD"], ["rect", 33, 19, 3, 7, "goldD"], ["rect", 40, 19, 3, 7, "goldD"],
+      ["px", 22, 22, "silver"], ["px", 30, 22, "amber"], ["px", 37, 22, "silver"],
+      ["rect", 3, 26, 5, 4, "wood"], ["circle", 5, 22, 3, "plant"], ["px", 4, 21, "plantD"], ["px", 5, 18, "plant"],
+      ["rect", 52, 26, 5, 4, "wood"], ["circle", 54, 22, 3, "plant"], ["px", 55, 23, "plantD"], ["px", 54, 18, "plant"]
+    ],
+    "comms_intel": [
+      ["rect", 3, 5, 54, 14, "hull1"],
+      ["rect", 5, 7, 15, 9, "black"], ["px", 6, 12, "cyan"], ["px", 7, 11, "cyan"], ["px", 8, 10, "cyan"], ["px", 9, 12, "cyan"], ["px", 10, 13, "cyan"], ["px", 11, 11, "cyan"], ["px", 12, 9, "cyan"], ["px", 13, 12, "cyan"], ["px", 14, 11, "cyan"], ["px", 15, 12, "cyan"], ["px", 16, 10, "cyan"], ["px", 17, 12, "cyan"], ["px", 18, 11, "cyan"],
+      ["rect", 22, 7, 16, 9, "black"], ["circle", 30, 11, 3, "tealD"], ["px", 30, 11, "red"], ["px", 33, 9, "cyan"], ["px", 26, 13, "cyan"],
+      ["rect", 40, 7, 15, 9, "black"], ["hline", 41, 9, 10, "cyan"], ["hline", 41, 11, 7, "cyan"], ["hline", 41, 13, 12, "tealD"],
+      ["rect", 9, 23, 42, 7, "hull2"], ["hline", 9, 22, 42, "hull3"], ["px", 13, 25, "cyan"], ["px", 16, 25, "red"], ["px", 19, 25, "cyan"], ["px", 40, 25, "gold"], ["px", 44, 25, "cyan"], ["hline", 24, 25, 12, "tealD"]
+    ],
+    "point_defence": [
+      ["rect", 4, 19, 12, 11, "hull1"], ["hline", 5, 21, 10, "gold"], ["hline", 5, 24, 10, "gold"], ["hline", 5, 27, 10, "gold"], ["px", 6, 21, "goldD"], ["px", 10, 24, "goldD"],
+      ["rect", 22, 20, 16, 10, "hull2"], ["circle", 30, 19, 6, "hull3"], ["circle", 30, 19, 3, "hull2"],
+      ["rect", 34, 15, 25, 2, "silver"], ["px", 59, 15, "red"], ["px", 59, 16, "red"],
+      ["px", 26, 22, "red"], ["px", 33, 22, "teal"]
+    ],
+    "resonant_berth": [
+      ["circle", 30, 17, 11, "violetD"], ["circle", 30, 17, 9, "$wall"], ["dither", 22, 9, 17, 17, "violetD"], ["circle", 30, 17, 4, "violet"], ["circle", 30, 17, 2, "white"],
+      ["dither", 14, 28, 32, 2, "violet"], ["rect", 18, 28, 24, 1, "violetD"],
+      ["vline", 17, 8, 22, "hull3"], ["vline", 43, 8, 22, "hull3"], ["px", 17, 7, "violet"], ["px", 43, 7, "violet"]
+    ]
+  },
+  "tug": {
+    "w": 30, "h": 12,
+    "ops": [
+      ["rect", 4, 4, 20, 4, "silver"], ["rect", 6, 3, 14, 1, "hull3"], ["rect", 2, 5, 2, 2, "silver"], ["px", 1, 6, "hull3"],
+      ["rect", 6, 4, 4, 2, "glass"], ["hline", 8, 6, 14, "teal"], ["rect", 10, 8, 10, 1, "hull3"],
+      ["rect", 22, 2, 4, 2, "hull3"], ["rect", 22, 8, 4, 2, "hull3"], ["rect", 24, 4, 2, 4, "hull2"],
+      ["rect", 26, 3, 2, 2, "teal"], ["rect", 26, 7, 2, 2, "teal"], ["px", 28, 3, "glass"], ["px", 28, 8, "glass"],
+      ["px", 0, 5, "hull3"], ["px", 0, 6, "hull3"]
+    ]
+  },
+  "oriel": {
+    "w": 13, "h": 9,
+    "ops": [
+      ["hline", 2, 8, 9, "goldD"], ["rect", 4, 5, 5, 3, "gold"], ["hline", 3, 7, 7, "gold"], ["px", 6, 4, "fire"],
+      ["px", 6, 1, "gold"], ["px", 2, 3, "gold"], ["px", 10, 3, "gold"], ["px", 0, 6, "goldD"], ["px", 12, 6, "goldD"], ["px", 6, 5, "fire"]
+    ]
+  },
+  "crew": {
+    "w": 7, "h": 12,
+    "frames": [
+      ["..hhh..", ".hhhhh.", ".hsssh.", ".sssss.", "..sss..", ".uUUUu.", "uUUUUUu", "sUUUUUs", ".UUbUU.", ".LL.LL.", ".LL.LL.", ".BB.BB."],
+      ["..hhh..", ".hhhhh.", ".hsssh.", ".sssss.", "..sss..", ".uUUUu.", "uUUUUUu", "sUUUUUs", ".UUbUU.", ".LL.LL.", "LL...LL", "BB...BB"]
+    ],
+    "skins": ["#f1c9a5", "#d9a577", "#a8714a", "#7a4e33", "#c9d2e0"],
+    "hair": ["#2b1d14", "#6b4428", "#c9a15b", "#e8e0d0", "#4a5a7a", "#8a2d2d"]
+  }
+}

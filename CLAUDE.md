@@ -24,7 +24,8 @@ This file is for Claude Code (and any other AI working in this repo). Read it fu
 - **Touch first:** single finger or mouse pans and taps (Android emulates mouse from the first touch); two fingers pinch to zoom; the wheel zooms on PC. See `scripts/view/camera_rig.gd`.
 - **Sim entry point:** `scripts/sim/station_sim.gd` owns the layout, crew, power, air and rations and is ticked once a second by `scripts/view/main.gd`. Saves are `to_dict()` JSON in `user://dawnward_save.json` (`scripts/sim/save_game.gd`); bump `SAVE_VERSION` when the format changes. Offline catch-up is capped at 8 hours and never raises warnings or drops morale below 40.
 - **Crew names** in `data/crew_names.json` are placeholders until the bible sets naming conventions.
-- **Placeholder art** (flat shapes drawn in code) until the game is fun; a painted art pass comes later.
+- **Pixel art:** everything is drawn from `data/art.json` (palette, room interiors as drawing ops, crew sprite frames, tug, Oriel's glyph) by `scripts/view/pixel_art.gd`. One art pixel = 4 world units; rooms are 60x34 art px and crew stand on art row 30. Keep the Aethori look: slim silver hulls, teal trim and running lights. Preview art changes without Godot: `python3 tools/preview_art.py data/art.json data/modules.json data/roles.json preview.png` (keep its ops interpreter in step with `pixel_art.gd`).
+- **Font:** Pixelify Sans (SIL OFL, `fonts/OFL.txt`), loaded with antialiasing off via `PixelArt.pixel_font()`.
 - **Tests:** add checks to `tests/run_tests.gd` for every sim rule. Run them with
   `godot --headless --path . --script res://tests/run_tests.gd`
 
